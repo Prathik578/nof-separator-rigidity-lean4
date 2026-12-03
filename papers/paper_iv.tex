@@ -1,0 +1,154 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!50!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Ind}{\mathrm{IND}_2}
+\newcommand{\rk}{\mathrm{rk}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\xorAcc}{\texttt{xorAccum}}
+\newcommand{\ssLift}{\texttt{secretShareLift}}
+\renewcommand{\_}{\ifmmode\mbox{\textunderscore}\else\textunderscore\hspace{0pt}\fi}
+
+\title{\textbf{Paper IV: Multiparty Number-on-Forehead Separator Rigidity, Low-Degree Algebraic Collapse, and Hybrid Gate-Elimination Obstructions in Lean~4}}
+
+\author{
+  Prathik Katukala\\
+  \small ORCID: \href{https://orcid.org/0009-0003-9585-8738}{0009-0003-9585-8738} \quad GitHub: \texttt{@Prathik578}
+}
+
+\date{December 3, 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Extending the 21-module proof-complexity and linear-hashing tower of Papers~II and~III, we formalize nine additional Lean~4 and Mathlib modules (\texttt{AntiShortcutBlockElimination} through \texttt{PaperIVSynthesis}, bringing \texttt{PVsNpLab} to 30/30 active modules, 6,448 build jobs, zero \texttt{sorry}s, and strictly standard axioms) attacking Valiant depth-reduction separators and low-degree algebraic approximations over unrestricted $\{\mathrm{AND},\mathrm{OR},\mathrm{NOT}\}$ DAGs (\texttt{GenDAG}). First, we formalize $t$-bit-fixing immunity (\texttt{secretShareLift}), fanout-sharing tree-unrolling conservation (\texttt{gate\_or\_entanglement\_lower\_bound}), and non-reordering separator wire conditioning (\texttt{CrossSeparatorRigidity}), proving 100\% blindness of small residual cones (\texttt{separator\_branches\_all\_blind}). Second, in \texttt{NOFSeparatorRigidity}, we lift single-cut blindness to $k$-party Number-on-the-Forehead (NOF) cylinder intersections: any bounded-crossing wire separator of size $s$ partitions accepted inputs into $\le 2^s$ cylinder intersections (\texttt{separator\_induces\_nof\_partition}), while a first-principles Babai--Nisan--Szegedy (BNS) $2^k$-cube-norm inequality bounds the correlation of the $5m+1$ Repeat-Accumulate XOR hash \xorAcc{} over $m$ disjoint $\mathrm{AND}_k$ blocks by $(1 - 2/2^k)^m$ (\texttt{nof\_cylinder\_xorAccum\_discrepancy}), while $\F_2$ rank-nullity preserves affine kernel dimension $\ge t$ across uncollapsed \ssLift{} blocks (\texttt{secretShareLift\_affine\_fiber\_finrank\_ge\_t}). Third, we collapse multilinear $\F_2$ polynomials of degree $d < k$ into $k$-party NOF XOR factorizations (\texttt{AlgebraicDegreeNOFCollapse}) and lift the discrepancy ceiling to Razborov--Smolensky probabilistic polynomial distributions (\texttt{RazborovSmolenskyLiftedBarrier}), forcing probabilistic degree $\ge k$ at error $\varepsilon < \tfrac{1}{2} - \tfrac{1}{2}(1-2/2^k)^m$ on $m \cdot 2^k$ blocks. Fourth, we generalize static separators to depth-$r$ adaptive wire decision trees (\texttt{AdaptiveWireTree} in \texttt{DynamicSeparatorDecomposition}) and unify them with super-threshold block gate elimination via the hybrid potential $\Phi_\alpha(D) = |D| + \alpha\,\texttt{sharedWireCount}(D)$ (\texttt{GateEliminationNOFHybrid}), capped by \texttt{paper\_iv\_master\_rigidity\_theorem} (\texttt{PaperIVSynthesis}).
+\end{abstract}
+
+\section{Introduction}
+Papers~II~\cite{katukala2026spectral} and~III~\cite{katukala2026nonlocal} established verified Resolution/algebraic lifting bounds and compressed the hardness-magnification trigger \texttt{SuperlinearTriggerCondition} down to a linear $>6N$ gate threshold using the $5N+1$ Repeat-Accumulate hash \xorAcc{}, which breaks every $w$-local oracle barrier for $w < N/2$. However, unrestricted $\{\mathrm{AND},\mathrm{OR},\mathrm{NOT}\}$ circuits (\texttt{GenDAG}) retain two classical structural escape hatches:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Valiant Graph Separators~\cite{valiant1977graph,chukhin2026lowdegree}:} Severing $k_{\mathrm{sep}} \approx s/\log_2\log_2 s$ central shared wires reduces circuit depth and shrinks individual residual cones below $t$, shifting global parity leakage into the $2^{k_{\mathrm{sep}}}$ separator fibers.
+  \item \textbf{Low-Degree Algebraic Approximation~\cite{razborov1987lower,smolensky1987algebraic}:} Even when exact small circuits fail, probabilistic $\F_2$-polynomials of bounded degree $d$ might approximate the target function with non-trivial advantage.
+\end{enumerate}
+Paper~IV closes both loopholes inside a unified Lean~4 formalization coupling multiparty Number-on-the-Forehead (NOF) discrepancy~\cite{babai1992multiparty,chattopadhyay2025leakage,wang2026multiparty}, $\F_2$ rank-nullity on additive secret-shared promises, tree-unrolling Pareto conservation~\cite{cheng2026readk,condon2026thermodynamic}, adaptive wire-query trees, and superlinear block gate elimination.
+
+\section{Formal Verification Architecture (30/30 Modules)}
+All 30 modules in \texttt{PVsNpLab} compile cleanly under Lean~4 (\texttt{v4.36.0}) and Mathlib with \texttt{6,448} build jobs, zero \texttt{sorry} or \texttt{admit} placeholders, and zero custom axioms (\texttt{\#print axioms} yields exclusively \texttt{[propext, Classical.choice, Quot.sound]}). Table~\ref{tab:paper4-modules} summarizes Modules~\#22--\#30 extending the 21-module base of Papers~II--III.
+
+\begin{table}[t]
+\centering
+\caption{Paper~IV Lean~4 modules (\texttt{PVsNpLab} Modules \#22--\#30, 6,448 total build jobs, zero \texttt{sorry}s).}
+\label{tab:paper4-modules}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.1cm} >{\raggedright\arraybackslash}p{9.3cm}@{}}
+\toprule
+\textbf{Module} & \textbf{Verified Theorems \& Role} \\
+\midrule
+\#22 \texttt{AntiShortcutBlockElimination} & \texttt{BitFixingImmune}, \texttt{secretShareLift\_bitFixingImmune}, \texttt{weighted\_potential\_needs\_aux\_bonus} \\
+\#23 \texttt{EntanglementConservation} & \texttt{rootFormula\_eval}, \texttt{unconditional\_sharing\_formula\_gateSize\_le}, \texttt{gate\_or\_entanglement\_lower\_bound} \\
+\#24 \texttt{CrossSeparatorRigidity} & \texttt{conditionOnWireSet\_wireFn}, \texttt{small\_cone\_blind\_to\_bitFixingImmune}, \texttt{separator\_branches\_all\_blind}, \texttt{separator\_fiber\_immunity\_obstruction} \\
+\#25 \texttt{NOFSeparatorRigidity} & \texttt{NOFPartition}, \texttt{separator\_induces\_nof\_partition}, \texttt{bns\_cylinder\_discrepancy\_bound}, \texttt{nof\_cylinder\_xorAccum\_discrepancy}, \texttt{secretShareLift\_affine\_fiber\_finrank\_ge\_t}, \texttt{nof\_separator\_plus\_entanglement\_bound} \\
+\#26 \texttt{AlgebraicDegreeNOFCollapse} & \texttt{monomial\_misses\_nof\_part}, \texttt{low\_deg\_poly\_in\_nof\_span}, \texttt{xorAccum\_poly\_approx\_discrepancy}, \texttt{circuit\_degree\_nof\_rigidity} \\
+\#27 \texttt{RazborovSmolenskyLiftedBarrier} & \texttt{ProbPolyF2}, \texttt{prob\_approx\_error}, \texttt{avg\_poly\_discrepancy\_from\_prob\_approx}, \texttt{xorAccum\_prob\_poly\_lower\_bound}, \texttt{xorAccum\_prob\_poly\_lower\_bound\_scaled} \\
+\#28 \texttt{DynamicSeparatorDecomposition} & \texttt{AdaptiveWireTree}, \texttt{adaptive\_leafDomains\_partition}, \texttt{adaptive\_leaf\_is\_cylinder\_intersection}, \texttt{dynamic\_separator\_rigidity}, \texttt{dynamic\_separator\_depth\_plus\_entanglement\_bound} \\
+\#29 \texttt{GateEliminationNOFHybrid} & \texttt{hybridPotential}, \texttt{hybrid\_gate\_or\_nof\_cost}, \texttt{gate\_elimination\_preserves\_nof\_immunity}, \texttt{superlinear\_hybrid\_lower\_bound} \\
+\#30 \texttt{PaperIVSynthesis} & \texttt{paper\_iv\_master\_rigidity\_theorem}, \texttt{paper\_iv\_no\_subthreshold\_circuit}, \texttt{paper\_iv\_secretShare\_branch\_blindness} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Multiparty NOF \& Cylinder-Intersection Rigidity}
+In \texttt{NOFSeparatorRigidity.lean}, we formalize a $k$-party NOF partition \texttt{NOFPartition n k} of \texttt{Fin n} into pairwise-disjoint blind spots $X_0, \dots, X_{k-1}$ covering \texttt{Fin n}, where party $i$ observes all coordinates outside $X_i$. A subset $C \subseteq (\mathrm{Fin}\;n \to \mathrm{Bool})$ is a cylinder \texttt{NOFCylinder X\_i C} if membership is independent of $X_i$, and \texttt{IsCylinderIntersection P C} holds when $C = \bigcap_{i<k} C_i$.
+
+\begin{theorem}[Separator-to-NOF Simulation \& BNS Discrepancy, Lean~4]
+\leavevmode
+\begin{enumerate}[leftmargin=1.5em]
+  \item (\texttt{separator\_induces\_nof\_partition}) Let $D$ be any \texttt{GenDAG} with wire cut $S$ ($|S| \le s$) such that each severed wire's full cone and the residual cone \texttt{residualCone S D} intersect strictly fewer than $k$ blocks of $P$. By pigeonhole (\texttt{exists\_disjoint\_part\_of\_touchedParts\_lt}), the accepting set $\{\rho \mid D(\rho)=\mathrm{true}\}$ is covered by at most $2^s$ monochromatic $k$-party cylinder intersections.
+  \item (\texttt{bns\_cylinder\_discrepancy\_bound}, \texttt{nof\_cylinder\_xorAccum\_discrepancy}) Via Cauchy--Schwarz and coordinate-swapping involutions \texttt{swapOn}, every $k$-party cylinder intersection $C$ ($k \ge 1$) satisfies $\mathrm{disc}(f, C)^{2^k} \le \texttt{cubeExp}\;P\;[0,\dots,k-1]\;f$. For \texttt{gipXorAccumFn blocks} (evaluating \xorAcc{} over $m$ blockwise-disjoint $k$-party $\mathrm{AND}_k$ tuples), exact cube-derivative evaluation yields
+  \[
+    \bigl(\texttt{discReal}\;(\texttt{gipXorAccumFn blocks})\;C\bigr)^{2^k} \le \left(1 - \frac{2}{2^k}\right)^m.
+  \]
+  \item (\texttt{secretShareLift\_affine\_fiber\_finrank\_ge\_t}) Under \ssLift{} with $t+1$ additive $\F_2$ shares of width $B \ge 2$, rank-nullity on \texttt{shareConstraintMap} proves that fixing any $S$ of $|S| \le t$ coordinates leaves a linear translation kernel of $\F_2$-dimension $\ge tB - |S| \ge t$.
+  \item (\texttt{nof\_separator\_plus\_entanglement\_bound}) Combining BNS discrepancy thresholds ($s_{\min}$) with tree-unrolling conservation (\texttt{EntanglementConservation}) forces $s_{\min} + (B + 1) \le |S| + \texttt{sharedWireCount}(D)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Algebraic Degree Collapse \& Probabilistic Polynomial Barriers}
+In \texttt{AlgebraicDegreeNOFCollapse.lean}, any multilinear $\F_2$ polynomial $p$ (\texttt{MultilinearPolyF2 n}) of degree $d < k$ decomposes into monomial cylinders \texttt{monomCyl S}, each disjoint from at least one party's blind spot (\texttt{monomial\_misses\_nof\_part}), grouping $p$ into an XOR of $k$ party-independent functions (\texttt{low\_deg\_poly\_in\_nof\_span}). Because \texttt{cubeDeriv} annihilates any function independent of a party in $L$, \texttt{xorAccum\_poly\_approx\_discrepancy} proves for every degree $d < k$ polynomial $p$:
+\[
+  \bigl(\texttt{corrReal}\;(\texttt{gipXorAccumFn blocks})\;p.\mathrm{eval}\bigr)^{2^k} \le \left(1 - \frac{2}{2^k}\right)^m.
+\]
+Coupling this with \texttt{genFormula\_anf\_degree\_le\_two\_pow\_depth} gives \texttt{circuit\_degree\_nof\_rigidity}, forcing $2^{\mathrm{depth}(\texttt{rootFormula } D)} \ge k$ alongside $s_{\min} + (B+1) \le |S| + \texttt{sharedWireCount}(D)$.
+
+In \texttt{RazborovSmolenskyLiftedBarrier.lean}, we lift this deterministic obstruction to finite distributions \texttt{ProbPolyF2 n d} over degree-$\le d$ multilinear polynomials~\cite{razborov1987lower,smolensky1987algebraic}. Whenever \texttt{ProbApproximates D f $\varepsilon$} holds with $\varepsilon < 1/2$, averaging (\texttt{avg\_poly\_discrepancy\_from\_prob\_approx}) extracts a positive-weight polynomial $p \in D.\mathrm{support}$ with correlation $\ge 1 - 2\varepsilon$, yielding:
+\begin{theorem}[Probabilistic Polynomial Degree Lower Bound, Lean~4]
+Over $m \cdot 2^k$ disjoint $k$-party $\mathrm{AND}_k$ blocks (\texttt{xorAccum\_prob\_poly\_lower\_bound\_scaled}), any probabilistic polynomial distribution \texttt{D : ProbPolyF2 n d} approximating \texttt{gipXorAccumFn blocks} with pointwise error
+\[
+  \varepsilon < \frac{1}{2} - \frac{1}{2}\left(1 - \frac{2}{2^k}\right)^m
+\]
+must satisfy degree $d \ge k$, while simultaneously preserving \ssLift{} bit-fixing survival (\texttt{secretShare\_xorAccum\_prob\_poly\_obstruction}).
+\end{theorem}
+
+\section{Adaptive Wire Trees, Hybrid Potential, and Master Synthesis}
+To preclude adaptive wire querying (decision trees whose next queried circuit wire depends on earlier wire values), \texttt{DynamicSeparatorDecomposition.lean} formalizes \texttt{AdaptiveWireTree n} branching on \texttt{actualWireAssign D $\rho$ w}. A depth-$r$ tree induces $\le 2^r$ leaf subdomains (\texttt{adaptive\_leafDomains\_length\_le}); whenever every queried wire touches $<k$ blocks of $P$, every leaf subdomain is a $k$-party cylinder intersection (\texttt{adaptive\_leaf\_is\_cylinder\_intersection}), forcing $r_{\min} + (B+1) \le T.\mathrm{depth} + \texttt{sharedWireCount}(D)$ (\texttt{dynamic\_separator\_rigidity}).
+
+In \texttt{GateEliminationNOFHybrid.lean}, we define the hybrid structural potential
+\[
+  \Phi_\alpha(D) := |D| + \alpha \cdot \texttt{sharedWireCount}(D) \le (1 + \alpha)|D|.
+\]
+Conditioning any $c$ coordinates across $m$ \ssLift{} blocks collapses at most $c/(t+1) \le c$ blocks (\texttt{gate\_elimination\_preserves\_nof\_immunity}), preserving affine kernel rank $\ge t$ on all $m' \ge m - c/(t+1)$ surviving blocks. When multi-bit block gate elimination achieves step drop $\Delta > \texttt{blockWidth} \cdot W.\alpha \cdot (C_0 + 1)$ over $N \le t_{\mathrm{rounds}}\cdot \texttt{blockWidth}$ variables, \texttt{superlinear\_hybrid\_lower\_bound} forces $(C_0+1)N + \alpha(B+1) < \Phi_\alpha(D)$ (strictly beating the $6N$ threshold at $C_0=5$ plus entanglement). Finally, \texttt{PaperIVSynthesis.lean} unifies Modules~\#24--\#29 into \texttt{paper\_iv\_master\_rigidity\_theorem} and \texttt{paper\_iv\_no\_subthreshold\_circuit}: no \texttt{GenDAG} computing \texttt{gipXorAccumFn} over $m \cdot 2^k$ blocks can simultaneously satisfy sub-threshold gate count ($|D| \le (C_0+1)N$), sub-threshold static or adaptive NOF separator depth ($|S| < s_{\min}$ or $T.\mathrm{depth} < r_{\min}$), low entanglement ($\texttt{sharedWireCount}(D) \le B$), low probabilistic polynomial degree ($d < k$), or shallow unrolled formula depth ($2^{\mathrm{depth}(\texttt{rootFormula } D)} < k$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/bipolar_sharing_conservation.png}
+\caption{\textbf{Pareto Sharing-vs.-Formula Conservation \& Valiant Stress-Test:} Empirical verification of gate-count, internal fanout sharing (\texttt{sh}), and Valiant cut budget trade-offs on \texttt{SecretShare\_AND\_CFI} and \texttt{AntiShortcut\_CFI} benchmarks.}
+\label{fig:pareto}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/cross_separator_rigidity.png}
+\caption{\textbf{Cross-Separator Blindness \& Valiant Asymptotic Audit:} Across all 20 tested $(k_{\mathrm{sep}} \in \{1..4\})$ cuts on \texttt{SecretShare\_IND2\_CFI} ($N=8,12,16$) and \texttt{AntiShortcut\_CFI} ($N=8,12$), 100\% of individual conditioned residual branches go globally blind while residual $\F_2$ rank drops up to $6\times$, motivating Module~\#25's multiparty NOF cylinder aggregation.}
+\label{fig:cross-sep}
+\end{figure}
+
+\section{Empirical Validation and Barrier Scope}
+Figures~\ref{fig:pareto} and~\ref{fig:cross-sep} summarize the empirical probes backing Paper~IV (\texttt{experiments/bipolar\_sharing\_conservation\_probe.py}, \texttt{experiments/cross\_separator\_rigidity\_probe.py}). Across all 20 tested cuts ($k_{\mathrm{sep}} \in \{1..4\}$) on \texttt{SecretShare\_IND2\_CFI} ($N=8,12,16$) and \texttt{AntiShortcut\_CFI} ($N=8,12$), 100.0\% of conditioned residual cones are globally blind on $(\mathrm{YES},\mathrm{NO})$, while maximum residual $\F_2$ rank collapses from $6 \to 1$ ($N=8$), $6 \to 2$ ($N=12,16$), $14 \to 5$ (\texttt{AntiShortcut} $N=8$), and $13 \to 7$ (\texttt{AntiShortcut} $N=12$). Asymptotically, Valiant's separator size $k_{\mathrm{sep}} \approx 6N/\log_2\log_2(6N)$ grows from $124$ at $N=64$ to $1{,}398{,}944$ at $N=2^{20}$ (exceeding sparse immunity $t=\sqrt{N}$ by $15.5\times \to 1{,}366.16\times$), explaining why single-branch blindness alone is insufficient and why Modules~\#25--\#30 couple NOF cylinder discrepancy across all separator fibers.
+
+All formal bounds operate on $2^{o(N)}$-sparse \ssLift{} promises and explicit block-disjoint \xorAcc{} instances, respecting Relativization~\cite{bakergillsolovay1975}, Natural Proofs largeness~\cite{razborovrudich1997natural}, Algebrization~\cite{aaronsonwigderson2009algebrization}, and the Locality Barrier~\cite{chen2022beyond}; extending super-threshold block gate elimination ($\Delta/k > 6$) unconditionally to arbitrary worst-case shared DAGs without bounded block fan-in remains the sole remaining asymptotic target for Paper~V.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

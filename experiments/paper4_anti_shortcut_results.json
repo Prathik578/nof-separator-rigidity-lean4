@@ -1,0 +1,359 @@
+{
+  "track1_cegar": {
+    "Hamming1_SparseKernel": [
+      {
+        "N": 6,
+        "yes": 4,
+        "no": 24,
+        "sparsity": 0.4375,
+        "t_strong": 1,
+        "t_dt": 6,
+        "lin_sep": false,
+        "min_h_wt": -1,
+        "status": "LB_ONLY",
+        "s": 8,
+        "s_over_N": 1.333,
+        "d1_min": 0,
+        "d2_rate": 0.0,
+        "d3_rate": 0.0,
+        "time_s": 4.4
+      },
+      {
+        "N": 8,
+        "yes": 4,
+        "no": 32,
+        "sparsity": 0.14062,
+        "t_strong": 1,
+        "t_dt": 9,
+        "lin_sep": false,
+        "min_h_wt": -1,
+        "status": "LB_ONLY",
+        "s": 8,
+        "s_over_N": 1.0,
+        "d1_min": 0,
+        "d2_rate": 0.0,
+        "d3_rate": 0.0,
+        "time_s": 5.54
+      },
+      {
+        "N": 10,
+        "yes": 4,
+        "no": 40,
+        "sparsity": 0.04297,
+        "t_strong": 1,
+        "t_dt": 11,
+        "lin_sep": false,
+        "min_h_wt": -1,
+        "status": "LB_ONLY",
+        "s": 8,
+        "s_over_N": 0.8,
+        "d1_min": 0,
+        "d2_rate": 0.0,
+        "d3_rate": 0.0,
+        "time_s": 6.74
+      },
+      {
+        "N": 12,
+        "yes": 4,
+        "no": 48,
+        "sparsity": 0.0127,
+        "t_strong": 0,
+        "t_dt": 13,
+        "lin_sep": false,
+        "min_h_wt": -1,
+        "status": "LB_ONLY",
+        "s": 8,
+        "s_over_N": 0.667,
+        "d1_min": 0,
+        "d2_rate": 0.0,
+        "d3_rate": 0.0,
+        "time_s": 7.01
+      }
+    ],
+    "DualDist_Affine_Code": [
+      {
+        "N": 6,
+        "yes": 8,
+        "no": 8,
+        "sparsity": 0.25,
+        "t_strong": 2,
+        "t_dt": 3,
+        "lin_sep": true,
+        "min_h_wt": 3,
+        "status": "EXACT",
+        "s": 8,
+        "s_over_N": 1.333,
+        "d1_min": 3,
+        "d2_rate": 3.5,
+        "d3_rate": 2.33,
+        "time_s": 0.93
+      },
+      {
+        "N": 8,
+        "yes": 16,
+        "no": 16,
+        "sparsity": 0.125,
+        "t_strong": 2,
+        "t_dt": 3,
+        "lin_sep": true,
+        "min_h_wt": 5,
+        "status": "EXACT",
+        "s": 8,
+        "s_over_N": 1.0,
+        "d1_min": 3,
+        "d2_rate": 3.5,
+        "d3_rate": 2.33,
+        "time_s": 2.22
+      },
+      {
+        "N": 10,
+        "yes": 32,
+        "no": 32,
+        "sparsity": 0.0625,
+        "t_strong": 3,
+        "t_dt": 4,
+        "lin_sep": true,
+        "min_h_wt": 6,
+        "status": "LB_ONLY",
+        "s": 8,
+        "s_over_N": 0.8,
+        "d1_min": 0,
+        "d2_rate": 0.0,
+        "d3_rate": 0.0,
+        "time_s": 4.13
+      },
+      {
+        "N": 12,
+        "yes": 64,
+        "no": 64,
+        "sparsity": 0.03125,
+        "t_strong": 3,
+        "t_dt": 5,
+        "lin_sep": true,
+        "min_h_wt": 7,
+        "status": "LB_ONLY",
+        "s": 8,
+        "s_over_N": 0.667,
+        "d1_min": 0,
+        "d2_rate": 0.0,
+        "d3_rate": 0.0,
+        "time_s": 4.27
+      }
+    ],
+    "AntiShortcut_CFI_Kernel": [
+      {
+        "N": 6,
+        "yes": 8,
+        "no": 8,
+        "sparsity": 0.25,
+        "t_strong": 1,
+        "t_dt": 3,
+        "lin_sep": false,
+        "min_h_wt": -1,
+        "status": "EXACT",
+        "s": 4,
+        "s_over_N": 0.667,
+        "d1_min": 3,
+        "d2_rate": 2.0,
+        "d3_rate": 1.33,
+        "time_s": 0.01
+      },
+      {
+        "N": 8,
+        "yes": 16,
+        "no": 16,
+        "sparsity": 0.125,
+        "t_strong": 2,
+        "t_dt": 5,
+        "lin_sep": false,
+        "min_h_wt": -1,
+        "status": "LB_ONLY",
+        "s": 8,
+        "s_over_N": 1.0,
+        "d1_min": 0,
+        "d2_rate": 0.0,
+        "d3_rate": 0.0,
+        "time_s": 5.81
+      },
+      {
+        "N": 10,
+        "yes": 28,
+        "no": 36,
+        "sparsity": 0.0625,
+        "t_strong": 2,
+        "t_dt": 6,
+        "lin_sep": false,
+        "min_h_wt": -1,
+        "status": "LB_ONLY",
+        "s": 7,
+        "s_over_N": 0.7,
+        "d1_min": 0,
+        "d2_rate": 0.0,
+        "d3_rate": 0.0,
+        "time_s": 3.64
+      },
+      {
+        "N": 12,
+        "yes": 64,
+        "no": 64,
+        "sparsity": 0.03125,
+        "t_strong": 3,
+        "t_dt": 7,
+        "lin_sep": false,
+        "min_h_wt": -1,
+        "status": "LB_ONLY",
+        "s": 7,
+        "s_over_N": 0.583,
+        "d1_min": 0,
+        "d2_rate": 0.0,
+        "d3_rate": 0.0,
+        "time_s": 6.83
+      }
+    ]
+  },
+  "track1_constructive": [
+    {
+      "N": 6,
+      "s_logic": 66,
+      "s_dag": 72,
+      "logic_over_N": 11.0,
+      "dag_over_N": 12.0,
+      "d1": 9,
+      "d1_max": 12,
+      "d2_rate": 10.0,
+      "d3_rate": 10.0
+    },
+    {
+      "N": 8,
+      "s_logic": 93,
+      "s_dag": 101,
+      "logic_over_N": 11.625,
+      "dag_over_N": 12.625,
+      "d1": 9,
+      "d1_max": 12,
+      "d2_rate": 10.0,
+      "d3_rate": 10.0
+    },
+    {
+      "N": 10,
+      "s_logic": 120,
+      "s_dag": 130,
+      "logic_over_N": 12.0,
+      "dag_over_N": 13.0,
+      "d1": 9,
+      "d1_max": 12,
+      "d2_rate": 10.0,
+      "d3_rate": 10.0
+    },
+    {
+      "N": 12,
+      "s_logic": 147,
+      "s_dag": 159,
+      "logic_over_N": 12.25,
+      "dag_over_N": 13.25,
+      "d1": 9,
+      "d1_max": 12,
+      "d2_rate": 10.0,
+      "d3_rate": 10.0
+    },
+    {
+      "N": 14,
+      "s_logic": 174,
+      "s_dag": 188,
+      "logic_over_N": 12.429,
+      "dag_over_N": 13.429,
+      "d1": 9,
+      "d1_max": 12,
+      "d2_rate": 10.0,
+      "d3_rate": 10.0
+    },
+    {
+      "N": 16,
+      "s_logic": 201,
+      "s_dag": 217,
+      "logic_over_N": 12.562,
+      "dag_over_N": 13.562,
+      "d1": 9,
+      "d1_max": 12,
+      "d2_rate": 10.0,
+      "d3_rate": 10.0
+    }
+  ],
+  "track2_potential": {
+    "pure_1bit": {
+      "R": 2.0,
+      "w": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bottlenecks": [
+        [
+          "local_1bit",
+          "fanout-1 single binary + child collapse (worst 1-bit linear)",
+          2.0
+        ]
+      ]
+    },
+    "k3_with_isolated_adv": {
+      "R": 4.0,
+      "w": [
+        1.0,
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "bottlenecks": [
+        [
+          "k3_local_adv",
+          "k=3 adversarial low-fanout isolated inputs (4.0/bit total gates)",
+          4.0
+        ]
+      ]
+    },
+    "k3_coupled_diamond_cfi": {
+      "R": 4.6667,
+      "w": [
+        1.0,
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "bottlenecks": [
+        [
+          "k3_coupled",
+          "k=3 reconvergent diamond + 1 bipolar fanout",
+          4.6667
+        ]
+      ]
+    },
+    "k3_cfi_enforced": {
+      "R": 6.3333,
+      "w": [
+        1.0,
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "bottlenecks": [
+        [
+          "k3_cfi_coupled",
+          "k=3 coupled IND2-CFI vertex (3 bipolar/shared cascades)",
+          6.3333
+        ]
+      ]
+    },
+    "z3_min_cascade": {
+      "min_extra_d3_plus_d4": 19,
+      "d3": 0,
+      "d4": 19,
+      "w": [
+        "15/64",
+        "61/256",
+        "1/128",
+        "3/4"
+      ]
+    }
+  }
+}
